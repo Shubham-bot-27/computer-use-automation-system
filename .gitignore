@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Playwright
+/test-results/
+/playwright-report/
+/.cache/
+
+# Evidence can contain screenshots/DOM snapshots of the mock app — safe to keep
+# for the submission, but not any real secrets or logs from ad-hoc local runs.
+/evidence/scratch/
+
+.DS_Store
+Thumbs.db

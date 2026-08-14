@@ -1,0 +1,222 @@
+{
+  "schema_version": "1.0.0",
+  "capability": {
+    "capability_id": "cap_c77ff5f19b8f",
+    "name": "lookup_savings_balance",
+    "version": "1.2.0",
+    "display_name": "Lookup Savings Balance",
+    "description": "Search for a credit union member by ID and return their current savings account balance. Read-only. Returns a business outcome (not a failure) if the member does not exist.",
+    "tags": []
+  },
+  "target": {
+    "surface_type": "legacy_web",
+    "base_url": "http://127.0.0.1:5055",
+    "entry_path": "/members/search",
+    "allowlist_ref": "mockapp_default"
+  },
+  "inputs": [
+    {
+      "name": "member_id",
+      "type": "string",
+      "required": true,
+      "description": "Member ID to search for.",
+      "redaction": "mask",
+      "example": "10234",
+      "enum_values": null
+    }
+  ],
+  "outputs": [
+    {
+      "name": "savings_balance",
+      "type": "decimal",
+      "produced_by_step_id": "s4",
+      "description": "Current savings account balance in USD.",
+      "redaction": "mask"
+    }
+  ],
+  "checkpoint": {
+    "kind": "extracted_value_matches",
+    "locator": null,
+    "pattern": "^\\$?\\d[\\d,]*\\.\\d{2}$",
+    "description": "savings_balance extracted and well-formed"
+  },
+  "steps": [
+    {
+      "step_id": "s1",
+      "description": "type into textbox Member ID or Name:",
+      "action": "type",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "label_cell:\"Member ID or Name:\" -> input",
+            "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"q\"]",
+            "rationale": "structural fallback via the form field's name attribute - required for form submission, so unlikely to change even when visible markup does"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "408,66",
+            "rationale": "last resort from this observation - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": {
+        "kind": "param_ref",
+        "param_name": "member_id"
+      },
+      "checkpoint": {
+        "kind": "element_value_matches",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "relative",
+              "value": "label_cell:\"Member ID or Name:\" -> input",
+              "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+            },
+            {
+              "strategy": "css",
+              "value": "input[name=\"q\"]",
+              "rationale": "structural fallback via the form field's name attribute - required for form submission, so unlikely to change even when visible markup does"
+            },
+            {
+              "strategy": "coordinates",
+              "value": "408,66",
+              "rationale": "last resort from this observation - breaks on any layout shift"
+            }
+          ]
+        },
+        "pattern": "^{member_id}$",
+        "description": "typed member_id value confirmed present in the search box's own value, not just that the field exists"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s2",
+      "description": "click button Search",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "button|Search",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "348,93",
+            "rationale": "last resort from this observation - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "element_visible",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "text",
+              "value": "Results for",
+              "rationale": "only rendered once a search has actually executed; proves the click produced a state change, not merely that the button survived the click"
+            }
+          ]
+        },
+        "pattern": null,
+        "description": "search results state rendered (distinct from the pre-search form state)"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s3",
+      "description": "click link View",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "link|View",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "relative",
+            "value": "row_containing:\"{member_id}\" -> link",
+            "rationale": "disambiguates repeated link text (e.g. multiple 'View' links) via the row's own member_id - parameterized so this generalizes to any member_id and any tenant's row layout, rather than being hardcoded to the id seen at discovery time"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "375,200",
+            "rationale": "last resort from this observation - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "url_matches",
+        "locator": null,
+        "pattern": "/members/{member_id}$",
+        "description": "navigated to the detail page for the specific member that was searched, not just any /members/* page"
+      },
+      "on_error": [
+        {
+          "classifier_id": "member_not_found",
+          "match": {
+            "locator": null,
+            "text_pattern": "No matching member found",
+            "url_pattern": null
+          },
+          "classification": "business_outcome",
+          "business_outcome_code": "MEMBER_NOT_FOUND",
+          "recovery": null,
+          "message_template": "No member found for the given ID - not an error, a valid search result."
+        }
+      ],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s4",
+      "description": "extract savings_balance from row containing 'Savings'",
+      "action": "extract_text",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "row_containing:\"Savings\" -> cell[3]",
+            "rationale": "table has no test ids; row-relative lookup survives column reordering better than an nth-child css selector would"
+          },
+          {
+            "strategy": "xpath",
+            "value": "//tr[contains(., \"Savings\")]/td[3]",
+            "rationale": "structural fallback if row-relative resolution is unavailable"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "extracted_value_matches",
+        "locator": null,
+        "pattern": "^\\$?\\d[\\d,]*\\.\\d{2}$",
+        "description": "savings_balance extracted and well-formed"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    }
+  ],
+  "global_error_handlers": [],
+  "provenance": {
+    "discovery_run_id": "discovery_20260813T234044Z_23abed",
+    "discovered_at": "2026-08-13T23:40:52.763765Z",
+    "discovered_by_model": "claude-sonnet-5",
+    "transcript_ref": "evidence/discovery_20260813T234044Z_23abed/log.jsonl",
+    "reviewed_by": "developer (hardening pass: parameterized locator, state-proving checkpoints, mask-redacted savings_balance - see REPORT.md)",
+    "review_status": "approved"
+  }
+}

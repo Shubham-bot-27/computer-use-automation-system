@@ -1,0 +1,27 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<form method="get" action="/members/search">
+<table border="0" cellpadding="2">
+<tr><td>Member ID or Name:</td><td><input type="text" name="q" value="{{ query or '' }}"></td></tr>
+<tr><td>&nbsp;</td><td><input type="submit" value="Search"></td></tr>
+</table>
+</form>
+
+{% if searched %}
+  <p><b>Results for "{{ query }}":</b></p>
+  {% if results %}
+  <table border="1" cellpadding="4" cellspacing="0">
+  <tr><td><b>Member ID</b></td><td><b>Name</b></td><td><b>&nbsp;</b></td></tr>
+  {% for m in results %}
+  <tr>
+    <td>{{ m.member_id }}</td>
+    <td>{{ m.full_name }}</td>
+    <td><a href="/members/{{ m.member_id }}">View</a></td>
+  </tr>
+  {% endfor %}
+  </table>
+  {% else %}
+  <p>No matching member found for "{{ query }}".</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

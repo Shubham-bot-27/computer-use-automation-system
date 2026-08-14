@@ -1,0 +1,458 @@
+{
+  "schema_version": "1.0.0",
+  "capability": {
+    "capability_id": "cap_dd2ddd9ce566",
+    "name": "open_sub_account",
+    "version": "1.0.0",
+    "display_name": "Open Sub-Account",
+    "description": "Open a new sub-account (Youth Savings, Holiday Club, or Money Market) for an existing member and return the new account number. Mutating and irreversible - the final confirmation step requires human approval before it executes.",
+    "tags": []
+  },
+  "target": {
+    "surface_type": "legacy_web",
+    "base_url": "http://127.0.0.1:5055",
+    "entry_path": "/members/search",
+    "allowlist_ref": "mockapp_default"
+  },
+  "inputs": [
+    {
+      "name": "member_id",
+      "type": "string",
+      "required": true,
+      "description": "Member ID to open the sub-account for.",
+      "redaction": "mask",
+      "example": "10234",
+      "enum_values": null
+    },
+    {
+      "name": "account_type",
+      "type": "enum",
+      "required": true,
+      "description": "Type of sub-account to open.",
+      "redaction": "none",
+      "example": "Youth Savings",
+      "enum_values": [
+        "Youth Savings",
+        "Holiday Club",
+        "Money Market"
+      ]
+    },
+    {
+      "name": "initial_deposit",
+      "type": "decimal",
+      "required": true,
+      "description": "Initial deposit amount in USD (minimum $25.00).",
+      "redaction": "none",
+      "example": "100.00",
+      "enum_values": null
+    }
+  ],
+  "outputs": [
+    {
+      "name": "account_number",
+      "type": "string",
+      "produced_by_step_id": "s9",
+      "description": "The newly opened account's number.",
+      "redaction": "mask"
+    }
+  ],
+  "checkpoint": {
+    "kind": "extracted_value_matches",
+    "locator": null,
+    "pattern": "^[A-Z]{2,4}-\\d+-\\d+$",
+    "description": "account number extracted and well-formed"
+  },
+  "steps": [
+    {
+      "step_id": "s1",
+      "description": "type member id into search box",
+      "action": "type",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "label_cell:\"Member ID or Name:\" -> input",
+            "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "408,66",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": {
+        "kind": "param_ref",
+        "param_name": "member_id"
+      },
+      "checkpoint": {
+        "kind": "element_value_matches",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "relative",
+              "value": "label_cell:\"Member ID or Name:\" -> input",
+              "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+            },
+            {
+              "strategy": "coordinates",
+              "value": "408,66",
+              "rationale": "last resort - breaks on any layout shift"
+            }
+          ]
+        },
+        "pattern": "^{member_id}$",
+        "description": "typed member_id value confirmed present in the search box's own value, not just that the field exists"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s2",
+      "description": "click Search",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "button|Search",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "348,93",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "element_visible",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "text",
+              "value": "Results for",
+              "rationale": "only rendered once a search has actually executed; proves the click produced a state change, not merely that the button survived the click"
+            }
+          ]
+        },
+        "pattern": null,
+        "description": "search results state rendered (distinct from the pre-search form state)"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s3",
+      "description": "click View on the matching member row",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "link|View",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "relative",
+            "value": "row_containing:\"{member_id}\" -> link",
+            "rationale": "disambiguates repeated link text (e.g. multiple 'View' links) via the row's own member_id - parameterized so this generalizes to any member_id rather than being hardcoded to one observed at record time (see REPORT.md §2 - this closes the gap noted in earlier revisions of this artifact, now that Locator.value supports {param} templating)"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "375,200",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "url_matches",
+        "locator": null,
+        "pattern": "/members/\\w+$",
+        "description": "landed on member detail page"
+      },
+      "on_error": [
+        {
+          "classifier_id": "member_not_found",
+          "match": {
+            "locator": null,
+            "text_pattern": "No matching member found",
+            "url_pattern": null
+          },
+          "classification": "business_outcome",
+          "business_outcome_code": "MEMBER_NOT_FOUND",
+          "recovery": null,
+          "message_template": "No member found for the given ID."
+        }
+      ],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s4",
+      "description": "click Open Sub-Account",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "link|Open Sub-Account",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "200,260",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "url_matches",
+        "locator": null,
+        "pattern": "/open-sub-account$",
+        "description": "landed on open-sub-account form"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s5",
+      "description": "select account type",
+      "action": "select_option",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "label_cell:\"Account Type:\" -> input",
+            "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "300,66",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": {
+        "kind": "param_ref",
+        "param_name": "account_type"
+      },
+      "checkpoint": {
+        "kind": "element_value_matches",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "relative",
+              "value": "label_cell:\"Account Type:\" -> input",
+              "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+            },
+            {
+              "strategy": "coordinates",
+              "value": "300,66",
+              "rationale": "last resort - breaks on any layout shift"
+            }
+          ]
+        },
+        "pattern": "^{account_type}$",
+        "description": "selected account_type confirmed present in the select's own value, not just that the field exists"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s6",
+      "description": "type initial deposit amount",
+      "action": "type",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "label_cell:\"Initial Deposit ($):\" -> input",
+            "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "300,93",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": {
+        "kind": "param_ref",
+        "param_name": "initial_deposit"
+      },
+      "checkpoint": {
+        "kind": "element_value_matches",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "relative",
+              "value": "label_cell:\"Initial Deposit ($):\" -> input",
+              "rationale": "legacy table layout has no <label for> association; located via the preceding label cell's text"
+            },
+            {
+              "strategy": "coordinates",
+              "value": "300,93",
+              "rationale": "last resort - breaks on any layout shift"
+            }
+          ]
+        },
+        "pattern": "^{initial_deposit}$",
+        "description": "typed initial_deposit value confirmed present in the field's own value, not just that the field exists"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s7",
+      "description": "click Continue",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "button|Continue",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "300,120",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "url_matches",
+        "locator": null,
+        "pattern": "/open-sub-account/confirm$",
+        "description": "landed on confirmation page"
+      },
+      "on_error": [
+        {
+          "classifier_id": "deposit_below_minimum",
+          "match": {
+            "locator": null,
+            "text_pattern": "deposit must be at least",
+            "url_pattern": null
+          },
+          "classification": "business_outcome",
+          "business_outcome_code": "DEPOSIT_BELOW_MINIMUM",
+          "recovery": null,
+          "message_template": "The requested initial deposit is below the account minimum - a declined request, not a system error."
+        }
+      ],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s8",
+      "description": "click Confirm to finalize the new account",
+      "action": "click",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "value": "button|Confirm",
+            "rationale": "accessible role+name, unique on this page - survives markup changes"
+          },
+          {
+            "strategy": "coordinates",
+            "value": "300,160",
+            "rationale": "last resort - breaks on any layout shift"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "element_text_matches",
+        "locator": {
+          "candidates": [
+            {
+              "strategy": "text",
+              "value": "Account opened successfully",
+              "rationale": "literal success banner text"
+            }
+          ]
+        },
+        "pattern": "Account opened successfully",
+        "description": "success banner shown after confirming"
+      },
+      "on_error": [
+        {
+          "classifier_id": "session_expired_mid_confirm",
+          "match": {
+            "locator": null,
+            "text_pattern": null,
+            "url_pattern": "/session-expired"
+          },
+          "classification": "recoverable",
+          "business_outcome_code": null,
+          "recovery": {
+            "action": "refresh_and_resume",
+            "max_attempts": 1,
+            "backoff_ms": 200,
+            "dismiss_locator": {
+              "candidates": [
+                {
+                  "strategy": "role_name",
+                  "value": "link|Re-authenticate",
+                  "rationale": "accessible role+name, unique on this page - survives markup changes"
+                }
+              ]
+            }
+          },
+          "message_template": "Session expired mid-submission; re-authenticated and resubmitted the confirmation."
+        }
+      ],
+      "risk_class": "risky_irreversible",
+      "timeout_ms": 10000
+    },
+    {
+      "step_id": "s9",
+      "description": "extract the new account number",
+      "action": "extract_text",
+      "target": {
+        "candidates": [
+          {
+            "strategy": "relative",
+            "value": "row_containing:\"New Account Number:\" -> cell[2]",
+            "rationale": "table has no test ids; row-relative lookup survives column reordering"
+          },
+          {
+            "strategy": "xpath",
+            "value": "//tr[contains(., \"New Account Number:\")]/td[2]",
+            "rationale": "structural fallback if row-relative resolution is unavailable"
+          }
+        ]
+      },
+      "value": null,
+      "checkpoint": {
+        "kind": "extracted_value_matches",
+        "locator": null,
+        "pattern": "^[A-Z]{2,4}-\\d+-\\d+$",
+        "description": "account number extracted and well-formed"
+      },
+      "on_error": [],
+      "risk_class": "safe_reversible",
+      "timeout_ms": 10000
+    }
+  ],
+  "global_error_handlers": [],
+  "provenance": {
+    "discovery_run_id": "hand_authored_v1",
+    "discovered_at": "2026-08-14T17:34:17.285847Z",
+    "discovered_by_model": "hand-authored (developer review pass, see build_open_sub_account_artifact.py)",
+    "transcript_ref": null,
+    "reviewed_by": "developer (hardened: parameterized s3's row-disambiguation fallback with {member_id}, state-proving checkpoints on s1/s2/s5/s6 - see REPORT.md)",
+    "review_status": "approved"
+  }
+}

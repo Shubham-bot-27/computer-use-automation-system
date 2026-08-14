@@ -1,0 +1,25 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<p>Open Sub-Account for {{ member.full_name }} ({{ member.member_id }})</p>
+
+{% if error %}
+<table border="1" cellpadding="6" bgcolor="#ffe0e0"><tr><td>
+<b>Could not open account:</b> {{ error }}
+</td></tr></table>
+<br>
+{% endif %}
+
+<form method="post" action="/members/{{ member.member_id }}/open-sub-account">
+<table border="0" cellpadding="2">
+<tr><td>Account Type:</td><td>
+  <select name="account_type">
+    <option value="Youth Savings" {% if account_type == "Youth Savings" %}selected{% endif %}>Youth Savings</option>
+    <option value="Holiday Club" {% if account_type == "Holiday Club" %}selected{% endif %}>Holiday Club</option>
+    <option value="Money Market" {% if account_type == "Money Market" %}selected{% endif %}>Money Market</option>
+  </select>
+</td></tr>
+<tr><td>Initial Deposit ($):</td><td><input type="text" name="initial_deposit" value="{{ initial_deposit or '' }}"></td></tr>
+<tr><td>&nbsp;</td><td><input type="submit" value="Continue"></td></tr>
+</table>
+</form>
+{% endblock %}

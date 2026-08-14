@@ -1,0 +1,24 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<table border="0" cellpadding="2">
+<tr><td>Member ID:</td><td>{{ member.member_id }}</td></tr>
+<tr><td>Name:</td><td>{{ member.full_name }}</td></tr>
+<tr><td>Address:</td><td>{{ member.address }}</td></tr>
+</table>
+
+<p><b>Accounts</b></p>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><td><b>Account Type</b></td><td><b>Account Number</b></td><td><b>Balance</b></td></tr>
+{% for a in member.accounts %}
+<tr>
+  <td>{{ a.account_type }}</td>
+  <td>{{ a.account_number }}</td>
+  <td>${{ "%.2f"|format(a.balance) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<p>
+<a href="/members/{{ member.member_id }}/open-sub-account">Open Sub-Account</a>
+</p>
+{% endblock %}

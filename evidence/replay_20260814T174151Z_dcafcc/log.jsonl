@@ -1,0 +1,11 @@
+{"timestamp": "2026-08-14T17:41:51.204004+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "run_start", "capability": "lookup_savings_balance", "version": "1.2.0", "params": {"member_id": "1***4"}}
+{"timestamp": "2026-08-14T17:41:51.681464+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_start", "step_id": "s1", "action": "type"}
+{"timestamp": "2026-08-14T17:41:51.738028+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_end", "step_id": "s1"}
+{"timestamp": "2026-08-14T17:41:51.739218+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_start", "step_id": "s2", "action": "click"}
+{"timestamp": "2026-08-14T17:41:51.817022+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_end", "step_id": "s2"}
+{"timestamp": "2026-08-14T17:41:51.817022+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_start", "step_id": "s3", "action": "click"}
+{"timestamp": "2026-08-14T17:41:51.883847+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_end", "step_id": "s3"}
+{"timestamp": "2026-08-14T17:41:51.883847+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_start", "step_id": "s4", "action": "extract_text"}
+{"timestamp": "2026-08-14T17:41:51.913591+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "step_end", "step_id": "s4"}
+{"timestamp": "2026-08-14T17:41:51.956075+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "control_state_change", "from_state": "automation_in_control", "to_state": "completed", "reason": "all steps and checkpoints satisfied"}
+{"timestamp": "2026-08-14T17:41:51.956075+00:00", "run_id": "replay_20260814T174151Z_dcafcc", "run_type": "replay", "event_type": "run_end", "status": "success", "duration_ms": 751, "step_count": 4, "outputs": {"savings_balance": "$******5"}, "outcome_code": null, "message": null, "failed_step_id": null, "expected": null, "observed": null}

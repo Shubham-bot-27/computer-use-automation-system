@@ -1,0 +1,16 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<p><b>Confirm New Sub-Account</b></p>
+<table border="0" cellpadding="2">
+<tr><td>Member:</td><td>{{ member.full_name }} ({{ member.member_id }})</td></tr>
+<tr><td>Account Type:</td><td>{{ account_type }}</td></tr>
+<tr><td>Initial Deposit:</td><td>${{ "%.2f"|format(initial_deposit) }}</td></tr>
+</table>
+<br>
+<form method="post" action="/members/{{ member.member_id }}/open-sub-account/confirm"
+      {% if confirm_dialog %}onsubmit="return confirm('This member has a Collections hold on file. Continue opening the account anyway?');"{% endif %}>
+  <input type="hidden" name="account_type" value="{{ account_type }}">
+  <input type="hidden" name="initial_deposit" value="{{ initial_deposit }}">
+  <input type="submit" value="Confirm">
+</form>
+{% endblock %}

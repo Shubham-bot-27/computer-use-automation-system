@@ -1,0 +1,22 @@
+[project]
+name = "computer-use-automation"
+version = "0.1.0"
+description = "Computer-use automation system: LLM discovery -> reusable capability artifact -> deterministic replay."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "playwright>=1.44",
+    "anthropic>=0.34",
+    "flask>=3.0",
+    "python-dotenv>=1.0",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

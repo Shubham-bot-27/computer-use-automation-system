@@ -1,0 +1,8 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<table border="1" cellpadding="6" bgcolor="#fff3cd"><tr><td>
+<b>Your session has expired.</b> Please re-authenticate to continue.
+</td></tr></table>
+<br>
+<a href="/reauth?next={{ next_url }}">Re-authenticate</a>
+{% endblock %}

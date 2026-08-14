@@ -1,0 +1,34 @@
+<html><head></head><body><table border="1" cellpadding="4" cellspacing="0" width="100%">
+<tbody><tr><td colspan="2" bgcolor="#003366">
+  <font color="white" size="4"><b>MERIDIAN CU — Back Office</b></font>
+</td></tr>
+<tr>
+  <td valign="top" width="140">
+    <table border="0" cellpadding="2" cellspacing="0">
+      <tbody><tr><td><a href="/">Home</a></td></tr>
+      <tr><td><a href="/members/search">Search Members</a></td></tr>
+      <tr><td><a href="/members/search?inject=clear">Clear Test Mode</a></td></tr>
+    </tbody></table>
+  </td>
+  <td valign="top">
+    <table border="0" cellpadding="6" cellspacing="0" width="100%">
+      <tbody><tr><td>
+        
+<p><b>Confirm New Sub-Account</b></p>
+<table border="0" cellpadding="2">
+<tbody><tr><td>Member:</td><td>Jane Alvarez (1***4)</td></tr>
+<tr><td>Account Type:</td><td>Youth Savings</td></tr>
+<tr><td>Initial Deposit:</td><td>$75.00</td></tr>
+</tbody></table>
+<br>
+<form method="post" action="/members/1***4/open-sub-account/confirm">
+  <input type="hidden" name="account_type" value="Youth Savings" style="">
+  <input type="hidden" name="initial_deposit" value="75.0" style="">
+  <input type="submit" value="Confirm" style="">
+</form>
+
+      </td></tr>
+    </tbody></table>
+  </td>
+</tr>
+</tbody></table></body></html>

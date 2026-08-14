@@ -1,0 +1,8 @@
+{% extends "_chrome.html" %}
+{% block content %}
+<p>Welcome. Use the menu to search for a member.</p>
+<table border="0" cellpadding="2">
+<tr><td>Members on file:</td><td>{{ member_count }}</td></tr>
+<tr><td>Session test mode:</td><td>{{ inject_mode }}</td></tr>
+</table>
+{% endblock %}
